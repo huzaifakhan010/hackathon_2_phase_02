@@ -1,0 +1,25 @@
+# Phase II Backend - Development Dependencies
+# Testing, Linting, Type Checking
+# Generated: 2026-02-09
+
+# ============================================================================
+# Testing Framework
+# ============================================================================
+pytest==7.4.4
+pytest-asyncio==0.21.1
+httpx==0.26.0
+# Note: httpx is used with FastAPI TestClient for async API testing
+
+# ============================================================================
+# Code Quality & Linting
+# ============================================================================
+ruff==0.1.15
+black==23.12.1
+mypy==1.7.1
+
+# ============================================================================
+# Optional: Development Tools
+# ============================================================================
+# ipython==8.20.0          # Enhanced REPL for debugging
+# pip-audit==2.6.3         # Security vulnerability scanner
+# pipdeptree==2.13.1       # Dependency tree visualization

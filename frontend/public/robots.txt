@@ -1,0 +1,12 @@
+# Robots.txt for TodoPro
+# Allow crawling of public pages, block authenticated pages
+
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /tasks
+Disallow: /api
+
+# Sitemap location
+Sitemap: https://todopro.example.com/sitemap.xml

@@ -1,0 +1,10 @@
+# This file ensures the public directory is tracked by git
+# Add your images, icons, and other static assets here
+
+# Recommended assets to add:
+# - favicon.ico
+# - icon-192.png (for PWA)
+# - icon-512.png (for PWA)
+# - screenshot-desktop.png (for PWA)
+# - screenshot-mobile.png (for PWA)
+# - og-image.png (for social media sharing)

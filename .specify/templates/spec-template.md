@@ -105,6 +105,7 @@
 <!--
   ACTION REQUIRED: Define measurable success criteria.
   These must be technology-agnostic and measurable.
+  All features must comply with constitutional requirements.
 -->
 
 ### Measurable Outcomes
@@ -113,3 +114,12 @@
 - **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+
+### Constitutional Compliance
+
+- **CC-001**: Feature must follow Spec-First Development methodology (Constitution I)
+- **CC-002**: Implementation must maintain Monorepo Integrity (Constitution II)
+- **CC-003**: Multi-user architecture must enforce proper authentication/authorization (Constitution III)
+- **CC-004**: API endpoints must follow RESTful standards per constitutional requirements (Constitution IV)
+- **CC-005**: Technology stack must adhere to constitutional prescriptions (Constitution V)
+- **CC-006**: Feature must maintain Phase I packaging requirements if applicable (Constitution VI)

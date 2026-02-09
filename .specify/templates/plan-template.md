@@ -31,7 +31,14 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+This project must comply with the Project Constitution (version 2.0.0), specifically verifying:
+
+- [ ] **Spec-First Development**: All development follows Spec-Driven Development methodology with specs created before implementation
+- [ ] **Monorepo Integrity**: Proper separation between frontend/ and backend/ directories maintained
+- [ ] **Multi-User Architecture**: Authentication using Better Auth + JWT with proper user isolation enforced
+- [ ] **RESTful API Standards**: API endpoints follow /api/{user_id}/tasks pattern with proper security
+- [ ] **Technology Stack**: Uses prescribed technologies (Next.js 16+, FastAPI, Better Auth, SQLModel, Neon PostgreSQL)
+- [ ] **Phase I Packaging**: Maintains __init__.py files and executes via uv run -m src.main from root
 
 ## Project Structure
 

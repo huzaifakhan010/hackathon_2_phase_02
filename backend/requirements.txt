@@ -1,0 +1,40 @@
+# Phase II Backend - Production Dependencies
+# FastAPI REST API with Better Auth + JWT, Neon PostgreSQL, User Isolation
+# Generated: 2026-02-09
+# Python: >=3.11
+
+# ============================================================================
+# Web Framework & Server
+# ============================================================================
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+
+# ============================================================================
+# Database & ORM
+# ============================================================================
+sqlmodel==0.0.14
+asyncpg==0.29.0
+# Note: asyncpg is required for async PostgreSQL operations with Neon
+
+# ============================================================================
+# Data Validation & Configuration
+# ============================================================================
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-dotenv==1.0.1
+# Note: python-dotenv is REQUIRED for loading .env files in monorepo
+
+# ============================================================================
+# Authentication & Security
+# ============================================================================
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+# Note: [cryptography] extra provides secure JWT algorithms (HS256, RS256)
+# Note: [bcrypt] extra provides industry-standard password hashing
+
+# ============================================================================
+# Optional: Database Migrations (Recommended for Production)
+# ============================================================================
+# alembic==1.13.1
+# Uncomment for schema migration support in production deployments

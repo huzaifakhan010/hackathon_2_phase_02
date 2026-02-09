@@ -1,0 +1,730 @@
+openapi: 3.0.3
+info:
+  title: Todo App Tasks API
+  description: |
+    Task management endpoints for Phase II Full-Stack Todo Web Application.
+    Provides CRUD operations for tasks with user isolation and filtering.
+    All endpoints require JWT authentication.
+  version: 1.0.0
+  contact:
+    name: Huzefa (Product Architect)
+    email: support@example.com
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.yourdomain.com
+    description: Production server
+
+tags:
+  - name: Tasks
+    description: Task CRUD operations with user isolation
+
+paths:
+  /api/{user_id}/tasks:
+    get:
+      tags:
+        - Tasks
+      summary: List all tasks for user
+      description: |
+        Retrieves paginated list of tasks for authenticated user.
+        Supports filtering by status, priority, tags, and text search.
+        Supports sorting by various fields in ascending or descending order.
+      operationId: listTasks
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number for pagination
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Number of items per page
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [todo, in-progress, done]
+          description: Filter by task status
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, urgent]
+          description: Filter by task priority
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search in title and description
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [created_at, updated_at, due_date, priority, title]
+            default: created_at
+          description: Field to sort by
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          description: Sort order
+      responses:
+        '200':
+          description: Tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+              examples:
+                taskList:
+                  summary: List of tasks
+                  value:
+                    success: true
+                    data:
+                      - id: 1
+                        title: Complete project documentation
+                        description: Write comprehensive docs for Phase II
+                        status: in-progress
+                        priority: high
+                        tags: [documentation, phase2]
+                        due_date: "2026-02-15T23:59:59Z"
+                        is_completed: false
+                        created_at: "2026-02-09T10:00:00Z"
+                        updated_at: "2026-02-09T14:30:00Z"
+                        user_id: 1
+                      - id: 2
+                        title: Review API contracts
+                        description: null
+                        status: todo
+                        priority: medium
+                        tags: [review]
+                        due_date: null
+                        is_completed: false
+                        created_at: "2026-02-09T11:00:00Z"
+                        updated_at: "2026-02-09T11:00:00Z"
+                        user_id: 1
+                    pagination:
+                      page: 1
+                      limit: 10
+                      total: 2
+                      total_pages: 1
+                    message: Tasks retrieved successfully
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags:
+        - Tasks
+      summary: Create new task
+      description: |
+        Creates a new task for authenticated user.
+        User ID is automatically set from JWT token.
+      operationId: createTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+            examples:
+              basicTask:
+                summary: Basic task
+                value:
+                  title: Complete project documentation
+                  description: Write comprehensive docs for Phase II
+                  status: todo
+                  priority: high
+                  tags: [documentation, phase2]
+                  due_date: "2026-02-15T23:59:59Z"
+              minimalTask:
+                summary: Minimal task (only title)
+                value:
+                  title: Quick task
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                createdTask:
+                  summary: Created task
+                  value:
+                    success: true
+                    data:
+                      id: 1
+                      title: Complete project documentation
+                      description: Write comprehensive docs for Phase II
+                      status: todo
+                      priority: high
+                      tags: [documentation, phase2]
+                      due_date: "2026-02-15T23:59:59Z"
+                      is_completed: false
+                      created_at: "2026-02-09T10:00:00Z"
+                      updated_at: "2026-02-09T10:00:00Z"
+                      user_id: 1
+                    message: Task created successfully
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/{user_id}/tasks/{task_id}:
+    get:
+      tags:
+        - Tasks
+      summary: Get single task
+      description: |
+        Retrieves a specific task by ID.
+        Validates task belongs to authenticated user.
+      operationId: getTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+          example: 1
+      responses:
+        '200':
+          description: Task retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags:
+        - Tasks
+      summary: Update task
+      description: |
+        Updates an existing task.
+        Validates task belongs to authenticated user.
+        All fields are optional (partial update supported).
+      operationId: updateTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdateRequest'
+            examples:
+              updateStatus:
+                summary: Update status only
+                value:
+                  status: in-progress
+              updateMultiple:
+                summary: Update multiple fields
+                value:
+                  title: Updated title
+                  priority: urgent
+                  tags: [urgent, important]
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Delete task
+      description: |
+        Permanently deletes a task.
+        Validates task belongs to authenticated user.
+      operationId: deleteTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+          example: 1
+      responses:
+        '200':
+          description: Task deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              examples:
+                deleted:
+                  summary: Task deleted
+                  value:
+                    success: true
+                    message: Task deleted successfully
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/{user_id}/tasks/{task_id}/complete:
+    patch:
+      tags:
+        - Tasks
+      summary: Toggle task completion
+      description: |
+        Toggles the is_completed flag for a task.
+        Validates task belongs to authenticated user.
+      operationId: toggleTaskCompletion
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID (must match authenticated user)
+          example: 1
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_completed:
+                  type: boolean
+                  description: Completion status
+              required:
+                - is_completed
+            examples:
+              markComplete:
+                summary: Mark as completed
+                value:
+                  is_completed: true
+              markIncomplete:
+                summary: Mark as incomplete
+                value:
+                  is_completed: false
+      responses:
+        '200':
+          description: Task completion toggled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    TaskCreateRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Task title
+          example: Complete project documentation
+        description:
+          type: string
+          maxLength: 5000
+          nullable: true
+          description: Detailed task description
+          example: Write comprehensive docs for Phase II
+        status:
+          type: string
+          enum: [todo, in-progress, done]
+          default: todo
+          description: Task status
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          default: medium
+          description: Task priority
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+          maxItems: 5
+          default: []
+          description: Task tags (max 5)
+          example: [documentation, phase2]
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Task due date (UTC)
+          example: "2026-02-15T23:59:59Z"
+
+    TaskUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Task title
+        description:
+          type: string
+          maxLength: 5000
+          nullable: true
+          description: Detailed task description
+        status:
+          type: string
+          enum: [todo, in-progress, done]
+          description: Task status
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          description: Task priority
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+          maxItems: 5
+          description: Task tags (max 5)
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Task due date (UTC)
+        is_completed:
+          type: boolean
+          description: Completion status
+
+    TaskData:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique task identifier
+          example: 1
+        title:
+          type: string
+          description: Task title
+          example: Complete project documentation
+        description:
+          type: string
+          nullable: true
+          description: Task description
+          example: Write comprehensive docs for Phase II
+        status:
+          type: string
+          enum: [todo, in-progress, done]
+          description: Task status
+          example: in-progress
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          description: Task priority
+          example: high
+        tags:
+          type: array
+          items:
+            type: string
+          description: Task tags
+          example: [documentation, phase2]
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Task due date (UTC)
+          example: "2026-02-15T23:59:59Z"
+        is_completed:
+          type: boolean
+          description: Completion status
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp (UTC)
+          example: "2026-02-09T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp (UTC)
+          example: "2026-02-09T14:30:00Z"
+        user_id:
+          type: integer
+          description: Owning user ID
+          example: 1
+
+    TaskResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/TaskData'
+        message:
+          type: string
+          example: Task retrieved successfully
+
+    TaskListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskData'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 10
+            total:
+              type: integer
+              example: 42
+            total_pages:
+              type: integer
+              example: 5
+        message:
+          type: string
+          example: Tasks retrieved successfully
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation completed successfully
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Invalid input data
+            details:
+              type: array
+              items:
+                type: object
+
+  responses:
+    UnauthorizedError:
+      description: Missing or invalid authentication token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            missingToken:
+              summary: Missing token
+              value:
+                success: false
+                error:
+                  code: UNAUTHORIZED
+                  message: Missing or invalid authorization header
+            invalidToken:
+              summary: Invalid token
+              value:
+                success: false
+                error:
+                  code: UNAUTHORIZED
+                  message: Invalid or expired token
+
+    ForbiddenError:
+      description: User does not have permission to access this resource
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            forbidden:
+              summary: Access forbidden
+              value:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: Access forbidden - user_id mismatch
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            notFound:
+              summary: Task not found
+              value:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: Task not found
+
+    ValidationError:
+      description: Invalid input data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            validation:
+              summary: Validation error
+              value:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input data
+                  details:
+                    - loc: ["body", "title"]
+                      msg: field required
+                      type: value_error.missing
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            internal:
+              summary: Internal error
+              value:
+                success: false
+                error:
+                  code: INTERNAL_ERROR
+                  message: An unexpected error occurred
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token obtained from /api/auth/login or /api/auth/signup.
+        Include in Authorization header as: Bearer <token>
+
+security:
+  - BearerAuth: []

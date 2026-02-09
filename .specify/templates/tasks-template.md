@@ -46,11 +46,13 @@ description: "Task list template for feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: Project initialization and constitutional compliance
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
+- [ ] T001 Create project structure per implementation plan and constitutional requirements
+- [ ] T002 Initialize [language] project with [framework] dependencies per constitutional technology stack
 - [ ] T003 [P] Configure linting and formatting tools
+- [ ] T004 Verify constitutional compliance: Spec-First Development adherence
+- [ ] T005 Verify constitutional compliance: Monorepo structure setup
 
 ---
 
@@ -156,6 +158,18 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
+
+## Phase Final: Constitutional Compliance Verification
+
+**Purpose**: Final verification that implementation meets all constitutional requirements
+
+- [ ] TC01 Verify Spec-First Development: All code corresponds to documented specs in specs/
+- [ ] TC02 Verify Monorepo Integrity: Proper frontend/backend separation maintained
+- [ ] TC03 Verify Multi-User Architecture: Proper authentication and user isolation implemented
+- [ ] TC04 Verify RESTful API Standards: Endpoints follow constitutional patterns
+- [ ] TC05 Verify Technology Stack: All components use prescribed constitutional technologies
+- [ ] TC06 Verify Phase I Packaging: Maintain __init__.py files and execution requirements if applicable
+- [ ] TC07 Run constitutional compliance validation script to ensure all requirements met
 
 ---
 
